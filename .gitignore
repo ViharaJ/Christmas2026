@@ -1,0 +1,7 @@
+# Keep private source files & helper script out of your public GitHub repo
+Locations.docx
+locations.js
+locations.private.json
+set-password.mjs
+Gemini_Generated_Image_*.jpeg
+.DS_Store

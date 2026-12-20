@@ -1,0 +1,970 @@
+:root {
+  --plum-deep: #1b1118;
+  --plum: #21151d;
+  --plum-elevated: #281923;
+  --plum-glass: rgba(31, 19, 27, 0.92);
+  --gold: #dfc792;
+  --gold-bright: #f2dfb3;
+  --gold-muted: #a69168;
+  --gold-border: rgba(223, 199, 146, 0.36);
+  --gold-border-strong: rgba(223, 199, 146, 0.65);
+  --gold-hairline: rgba(223, 199, 146, 0.16);
+  --alpaca-gold: #e6cc94;
+  --donkey-rose: #d4a68c;
+  --cream-text: #efe3c8;
+  --shadow-dark: 0 10px 30px rgba(8, 3, 7, 0.62);
+  --shadow-gold: 0 0 22px rgba(223, 199, 146, 0.22);
+  --radius-pill: 999px;
+  --emoji-font: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--cream-text);
+  background: var(--plum);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--plum);
+  transition: opacity 0.35s ease;
+}
+
+#app.app-locked {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* ============================================================================
+   Celestial Lock Screen (Password + QR Auto-Unlock)
+   ============================================================================ */
+
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: var(--plum);
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(223, 199, 146, 0.09) 0%, transparent 56%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%23dfc792' stroke-opacity='0.09' stroke-width='0.9'%3E%3Cpath d='M-20 70 C 40 20, 120 110, 190 65 C 250 25, 310 90, 380 55'/%3E%3Cpath d='M-20 92 C 45 45, 118 132, 195 88 C 255 50, 315 112, 380 78'/%3E%3Cpath d='M-20 116 C 55 72, 122 152, 202 112 C 262 78, 320 135, 380 104' stroke-dasharray='5 5'/%3E%3Cpath d='M-20 250 C 60 210, 130 290, 215 245 C 280 210, 320 270, 380 238'/%3E%3Cpath d='M-20 274 C 65 236, 136 314, 222 270 C 284 236, 326 294, 380 264'/%3E%3C/g%3E%3Cg fill='%23dfc792' fill-opacity='0.4'%3E%3Cpath d='M78 44 L79.5 48.5 L84 50 L79.5 51.5 L78 56 L76.5 51.5 L72 50 L76.5 48.5 Z'/%3E%3Cpath d='M292 178 L293 181 L296 182 L293 183 L292 186 L291 183 L288 182 L291 181 Z'/%3E%3Ccircle cx='164' cy='158' r='1'/%3E%3Ccircle cx='46' cy='304' r='1.1'/%3E%3Ccircle cx='318' cy='62' r='0.9'/%3E%3C/g%3E%3C/svg%3E");
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.lock-screen.is-unlocked {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.lock-card {
+  position: relative;
+  z-index: 1000;
+  width: 100%;
+  max-width: 410px;
+  padding: 36px 32px 30px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(39, 25, 34, 0.96) 0%, rgba(28, 17, 25, 0.98) 100%);
+  border: 1px solid var(--gold-border-strong);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 4px #1f131b,
+    inset 0 0 0 5px rgba(223, 199, 146, 0.22),
+    0 24px 60px rgba(8, 3, 7, 0.72);
+}
+
+.lock-card.shake {
+  animation: lockShake 0.36s ease;
+}
+
+@keyframes lockShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+
+.lock-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.lock-emoji {
+  font-family: var(--emoji-font);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.lock-star {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 0 8px rgba(223, 199, 146, 0.4));
+}
+
+.lock-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  line-height: 1.2;
+}
+
+.lock-subtitle {
+  margin-top: 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold-muted);
+}
+
+.lock-divider {
+  margin: 18px 0 16px;
+}
+
+.lock-hint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d6c8ad;
+  margin-bottom: 20px;
+}
+
+.unlock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-field input {
+  width: 100%;
+  padding: 12px 44px 12px 15px;
+  background: rgba(18, 10, 16, 0.72);
+  border: 1px solid var(--gold-border);
+  border-radius: 10px;
+  color: var(--gold-bright);
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.password-field input::placeholder {
+  color: rgba(166, 145, 104, 0.65);
+}
+
+.password-field input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(223, 199, 146, 0.14);
+}
+
+.toggle-pw-btn {
+  position: absolute;
+  right: 8px;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--gold-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.toggle-pw-btn:hover {
+  color: var(--gold-bright);
+  background: rgba(223, 199, 146, 0.1);
+}
+
+.toggle-pw-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.unlock-btn {
+  appearance: none;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ebd6a4 0%, #c9ae74 100%);
+  color: #1f131b;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.unlock-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(223, 199, 146, 0.28);
+}
+
+.unlock-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.lock-error {
+  min-height: 18px;
+  font-size: 12px;
+  color: #e39d8b;
+  margin-top: 2px;
+}
+
+/* ============================================================================
+   Site Header — Celestial Dark Plum & Antique Gold
+   ============================================================================ */
+
+.site-header {
+  flex-shrink: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 22px;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(223, 199, 146, 0.08), transparent 55%),
+    linear-gradient(180deg, #251721 0%, #1d121a 100%);
+  border-bottom: 1px solid var(--gold-border);
+  box-shadow:
+    inset 0 -3px 0 -2px rgba(223, 199, 146, 0.18),
+    0 6px 24px rgba(10, 4, 8, 0.45);
+  position: relative;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-star {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(223, 199, 146, 0.35));
+}
+
+.header-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.brand-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.15;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.brand-subtitle {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-muted);
+  white-space: nowrap;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.filter-group,
+.region-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  background: rgba(18, 10, 16, 0.55);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-pill);
+}
+
+.header-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--gold-border);
+}
+
+.pill-btn,
+.region-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--gold-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  white-space: nowrap;
+}
+
+.region-btn {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 13px;
+}
+
+.pill-btn:hover,
+.region-btn:hover {
+  background: rgba(223, 199, 146, 0.1);
+  color: var(--gold-bright);
+}
+
+.pill-btn.active {
+  background: linear-gradient(135deg, #e2ca95 0%, #c8ad74 100%);
+  color: #1f131b;
+  box-shadow: 0 2px 10px rgba(223, 199, 146, 0.25);
+}
+
+.pill-btn.pill-alpaca.active {
+  background: linear-gradient(135deg, #ecd6a1 0%, #cfb379 100%);
+  color: #1f131b;
+}
+
+.pill-btn.pill-donkey.active {
+  background: linear-gradient(135deg, #deb49a 0%, #bd8d72 100%);
+  color: #1f131b;
+}
+
+.region-btn.active {
+  background: rgba(223, 199, 146, 0.16);
+  color: var(--gold-bright);
+  border-color: var(--gold-border-strong);
+  box-shadow: inset 0 0 12px rgba(223, 199, 146, 0.08);
+}
+
+.emoji-icon {
+  font-family: var(--emoji-font);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.count-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(223, 199, 146, 0.14);
+  color: inherit;
+}
+
+.pill-btn.active .count-badge {
+  background: rgba(31, 19, 27, 0.2);
+}
+
+/* ============================================================================
+   Map Stage — Dark Plum Topographic & Celestial Aesthetic
+   ============================================================================ */
+
+.map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: var(--plum);
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+}
+
+/* Subtle dark-plum canvas with delicate gold topographic lines & star speckles outside bounds */
+.leaflet-container {
+  background-color: var(--plum);
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(223, 199, 146, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 82% 78%, rgba(223, 199, 146, 0.045) 0%, transparent 48%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%23dfc792' stroke-opacity='0.09' stroke-width='0.9'%3E%3Cpath d='M-20 70 C 40 20, 120 110, 190 65 C 250 25, 310 90, 380 55'/%3E%3Cpath d='M-20 92 C 45 45, 118 132, 195 88 C 255 50, 315 112, 380 78'/%3E%3Cpath d='M-20 116 C 55 72, 122 152, 202 112 C 262 78, 320 135, 380 104' stroke-dasharray='5 5'/%3E%3Cpath d='M-20 250 C 60 210, 130 290, 215 245 C 280 210, 320 270, 380 238'/%3E%3Cpath d='M-20 274 C 65 236, 136 314, 222 270 C 284 236, 326 294, 380 264'/%3E%3C/g%3E%3Cg fill='%23dfc792' fill-opacity='0.35'%3E%3Cpath d='M78 44 L79.5 48.5 L84 50 L79.5 51.5 L78 56 L76.5 51.5 L72 50 L76.5 48.5 Z'/%3E%3Cpath d='M292 178 L293 181 L296 182 L293 183 L292 186 L291 183 L288 182 L291 181 Z'/%3E%3Ccircle cx='164' cy='158' r='1'/%3E%3Ccircle cx='46' cy='304' r='1.1'/%3E%3Ccircle cx='318' cy='62' r='0.9'/%3E%3C/g%3E%3C/svg%3E");
+  font-family: inherit;
+}
+
+/* Warm, subtly harmonized OpenStreetMap tiles */
+.leaflet-tile-pane {
+  filter: saturate(0.88) contrast(0.98) sepia(0.08);
+}
+
+/* Delicate celestial sunburst corner frame around the map viewport */
+.stage-frame {
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  z-index: 950;
+  border: 1px solid rgba(223, 199, 146, 0.22);
+}
+
+.corner-ornament {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+}
+
+.corner-tl { top: -1px; left: -1px; }
+.corner-tr { top: -1px; right: -1px; transform: scaleX(-1); }
+.corner-bl { bottom: -1px; left: -1px; transform: scaleY(-1); }
+.corner-br { bottom: -1px; right: -1px; transform: scale(-1, -1); }
+
+/* Floating map controls inside map stage */
+.floating-badge,
+.zoom-dock {
+  position: absolute;
+  z-index: 1000;
+  background: var(--plum-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--gold-border);
+  box-shadow: var(--shadow-dark);
+}
+
+.bottom-left {
+  bottom: 22px;
+  left: 22px;
+}
+
+.bottom-right {
+  bottom: 30px;
+  right: 22px;
+}
+
+.floating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 11px;
+  border-radius: var(--radius-pill);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  user-select: none;
+  transition: border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.floating-badge.at-edge {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  box-shadow: var(--shadow-dark), var(--shadow-gold);
+}
+
+.compass-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Bottom-right zoom dock */
+.zoom-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 16px;
+}
+
+.zoom-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.zoom-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.zoom-btn:hover:not(:disabled) {
+  background: rgba(223, 199, 146, 0.14);
+  border-color: var(--gold-border);
+  color: var(--gold-bright);
+}
+
+.zoom-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.zoom-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.zoom-meter {
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zoom-meter-track {
+  width: 3px;
+  height: 46px;
+  border-radius: 99px;
+  background: rgba(223, 199, 146, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+
+.zoom-meter-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 15%;
+  border-radius: 99px;
+  background: linear-gradient(to top, var(--donkey-rose), var(--gold-bright));
+  transition: height 0.2s ease;
+}
+
+.zoom-divider {
+  width: 20px;
+  height: 1px;
+  background: var(--gold-border);
+  margin: 2px 0;
+}
+
+/* ============================================================================
+   Apple Emoji Markers — Dark Plum & Antique Gold Pins
+   ============================================================================ */
+
+.animal-marker {
+  background: transparent;
+  border: none;
+}
+
+.emoji-pin {
+  position: relative;
+  width: 44px;
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transform-origin: center bottom;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease;
+  filter: drop-shadow(0 5px 10px rgba(8, 3, 7, 0.72));
+}
+
+.emoji-pin-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #32202c 0%, #1d121a 100%);
+  border: 2px solid var(--pin-accent);
+  box-shadow:
+    inset 0 0 0 2px #21151d,
+    inset 0 0 0 3px rgba(223, 199, 146, 0.35),
+    0 0 12px rgba(223, 199, 146, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--emoji-font);
+  font-size: 24px;
+  line-height: 1;
+  user-select: none;
+  position: relative;
+  z-index: 2;
+}
+
+.emoji-pin-tip {
+  width: 0;
+  height: 0;
+  margin-top: -2px;
+  border-left: 6.5px solid transparent;
+  border-right: 6.5px solid transparent;
+  border-top: 10px solid var(--pin-accent);
+  position: relative;
+  z-index: 1;
+}
+
+.emoji-pin-alpaca {
+  --pin-accent: var(--alpaca-gold);
+}
+
+.emoji-pin-donkey {
+  --pin-accent: var(--donkey-rose);
+}
+
+.emoji-pin:hover,
+.emoji-pin.is-active {
+  transform: translateY(-4px) scale(1.14);
+  filter: drop-shadow(0 6px 14px rgba(223, 199, 146, 0.35));
+  z-index: 999 !important;
+}
+
+/* Hover name tooltip */
+.animal-tooltip {
+  background: #23161f;
+  color: var(--gold-bright);
+  border: 1px solid var(--gold-border-strong);
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  box-shadow: var(--shadow-dark);
+  white-space: nowrap;
+}
+
+.animal-tooltip::before {
+  border-top-color: #23161f !important;
+}
+
+/* Custom Celestial Dark-Plum Leaflet Popup */
+.leaflet-popup-content-wrapper {
+  background: linear-gradient(180deg, #271922 0%, #1d121a 100%);
+  color: var(--cream-text);
+  border-radius: 12px;
+  border: 1px solid var(--gold-border-strong);
+  box-shadow:
+    inset 0 0 0 3px #1f131b,
+    inset 0 0 0 4px rgba(223, 199, 146, 0.22),
+    var(--shadow-dark);
+  padding: 0;
+  overflow: hidden;
+}
+
+.leaflet-popup-content {
+  margin: 0;
+  width: 288px !important;
+}
+
+.leaflet-popup-tip {
+  background: #1f131b;
+  box-shadow: none;
+  border: 1px solid var(--gold-border-strong);
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  top: 11px;
+  right: 11px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-muted);
+  font-size: 18px;
+  line-height: 1;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+  background: rgba(223, 199, 146, 0.14);
+  color: var(--gold-bright);
+}
+
+.popup-card {
+  padding: 18px 18px 16px;
+}
+
+.popup-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-right: 22px;
+}
+
+.popup-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--emoji-font);
+  font-size: 24px;
+  line-height: 1;
+  background: rgba(223, 199, 146, 0.08);
+  border: 1px solid var(--gold-border);
+}
+
+.popup-avatar.alpaca {
+  border-color: rgba(230, 204, 148, 0.6);
+}
+
+.popup-avatar.donkey {
+  border-color: rgba(212, 166, 140, 0.6);
+}
+
+.popup-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.popup-tag {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.popup-tag.alpaca {
+  background: rgba(230, 204, 148, 0.14);
+  border-color: rgba(230, 204, 148, 0.4);
+  color: var(--alpaca-gold);
+}
+
+.popup-tag.donkey {
+  background: rgba(212, 166, 140, 0.14);
+  border-color: rgba(212, 166, 140, 0.4);
+  color: var(--donkey-rose);
+}
+
+.popup-tag.region {
+  background: rgba(223, 199, 146, 0.06);
+  border-color: var(--gold-hairline);
+  color: var(--gold-muted);
+}
+
+.popup-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 14.5px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gold-bright);
+}
+
+.popup-ornament {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 10px;
+  color: var(--gold-muted);
+  font-size: 10px;
+}
+
+.popup-ornament::before,
+.popup-ornament::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(223, 199, 146, 0.35), transparent);
+}
+
+.popup-address {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #d6c8ad;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.popup-address svg {
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--gold);
+  opacity: 0.8;
+}
+
+.popup-actions {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.popup-link {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #1f131b !important;
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.popup-link.alpaca {
+  background: linear-gradient(135deg, #ebd6a4 0%, #c9ae74 100%);
+}
+
+.popup-link.donkey {
+  background: linear-gradient(135deg, #e0b89e 0%, #be8e73 100%);
+}
+
+.popup-link:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(223, 199, 146, 0.28);
+}
+
+.popup-link svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Cartographic border labels */
+.frame-label {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.frame-label span {
+  display: inline-block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: rgba(33, 21, 29, 0.92);
+  border: 1px solid rgba(223, 199, 146, 0.32);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+/* Attribution */
+.leaflet-control-attribution {
+  background: rgba(29, 18, 26, 0.82) !important;
+  backdrop-filter: blur(6px);
+  border-top-left-radius: 8px;
+  border-top: 1px solid var(--gold-hairline);
+  border-left: 1px solid var(--gold-hairline);
+  font-size: 10px !important;
+  color: var(--gold-muted) !important;
+  padding: 2px 8px !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--gold) !important;
+}
+
+/* Responsive header */
+@media (max-width: 960px) {
+  .site-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .header-controls {
+    justify-content: space-between;
+  }
+
+  .header-divider {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .brand-title {
+    font-size: 14.5px;
+  }
+
+  .brand-subtitle {
+    font-size: 9px;
+  }
+
+  .pill-btn,
+  .region-btn {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .stage-frame {
+    inset: 6px;
+  }
+}

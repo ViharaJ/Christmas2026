@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Eselwanderung oder Alpakatrekking — Hannover &amp; Osnabrück</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦙</text></svg>" />
+
+  <!-- Fonts: Cinzel (engraved serif) + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Celestial Dark-Plum & Antique-Gold Password / QR Lock Screen -->
+  <section id="lock-screen" class="lock-screen" aria-label="Private map access">
+    <div class="stage-frame" aria-hidden="true">
+      <svg class="corner-ornament corner-tl" viewBox="0 0 44 44" fill="none">
+        <path d="M2 42 V2 H42" stroke="#dfc792" stroke-width="1.2" opacity="0.7" />
+        <path d="M7 42 V7 H42" stroke="#dfc792" stroke-width="0.8" opacity="0.4" />
+        <path d="M7 7 L24 14 M7 7 L19 19 M7 7 L14 24" stroke="#dfc792" stroke-width="0.9" opacity="0.65" />
+        <circle cx="27" cy="15" r="1" fill="#dfc792" opacity="0.8" />
+        <circle cx="15" cy="27" r="1" fill="#dfc792" opacity="0.8" />
+      </svg>
+      <svg class="corner-ornament corner-tr" viewBox="0 0 44 44" fill="none">
+        <path d="M2 42 V2 H42" stroke="#dfc792" stroke-width="1.2" opacity="0.7" />
+        <path d="M7 42 V7 H42" stroke="#dfc792" stroke-width="0.8" opacity="0.4" />
+        <path d="M7 7 L24 14 M7 7 L19 19 M7 7 L14 24" stroke="#dfc792" stroke-width="0.9" opacity="0.65" />
+        <circle cx="27" cy="15" r="1" fill="#dfc792" opacity="0.8" />
+        <circle cx="15" cy="27" r="1" fill="#dfc792" opacity="0.8" />
+      </svg>
+      <svg class="corner-ornament corner-bl" viewBox="0 0 44 44" fill="none">
+        <path d="M2 42 V2 H42" stroke="#dfc792" stroke-width="1.2" opacity="0.7" />
+        <path d="M7 42 V7 H42" stroke="#dfc792" stroke-width="0.8" opacity="0.4" />
+        <path d="M7 7 L24 14 M7 7 L19 19 M7 7 L14 24" stroke="#dfc792" stroke-width="0.9" opacity="0.65" />
+        <circle cx="27" cy="15" r="1" fill="#dfc792" opacity="0.8" />
+        <circle cx="15" cy="27" r="1" fill="#dfc792" opacity="0.8" />
+      </svg>
+      <svg class="corner-ornament corner-br" viewBox="0 0 44 44" fill="none">
+        <path d="M2 42 V2 H42" stroke="#dfc792" stroke-width="1.2" opacity="0.7" />
+        <path d="M7 42 V7 H42" stroke="#dfc792" stroke-width="0.8" opacity="0.4" />
+        <path d="M7 7 L24 14 M7 7 L19 19 M7 7 L14 24" stroke="#dfc792" stroke-width="0.9" opacity="0.65" />
+        <circle cx="27" cy="15" r="1" fill="#dfc792" opacity="0.8" />
+        <circle cx="15" cy="27" r="1" fill="#dfc792" opacity="0.8" />
+      </svg>
+    </div>
+
+    <div class="lock-card" id="lock-card">
+      <div class="lock-emblem" aria-hidden="true">
+        <span class="lock-emoji">🦙</span>
+        <svg class="lock-star" viewBox="0 0 28 28" fill="none">
+          <path d="M14 2 L16.2 11.8 L26 14 L16.2 16.2 L14 26 L11.8 16.2 L2 14 L11.8 11.8 Z" fill="#dfc792" />
+          <circle cx="14" cy="14" r="2.2" fill="#21151d" />
+        </svg>
+        <span class="lock-emoji">🫏</span>
+      </div>
+
+      <h1 class="lock-title">Eselwanderung</h1>
+      <p class="lock-subtitle">oder Alpakatrekking</p>
+
+      <div class="popup-ornament lock-divider" aria-hidden="true">✦</div>
+
+      <p class="lock-hint">Scan your invitation QR code or enter the passphrase below to reveal the map.</p>
+
+      <form id="unlock-form" class="unlock-form" autocomplete="off">
+        <div class="password-field">
+          <input
+            id="password-input"
+            type="password"
+            placeholder="Enter passphrase"
+            aria-label="Passphrase"
+            required
+          />
+          <button
+            type="button"
+            id="toggle-password"
+            class="toggle-pw-btn"
+            aria-label="Show passphrase"
+            title="Show passphrase"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z" stroke="currentColor" stroke-width="1.6" />
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </button>
+        </div>
+
+        <button type="submit" id="unlock-btn" class="unlock-btn">
+          <span>Unlock Map</span>
+        </button>
+
+        <p id="lock-error" class="lock-error" role="alert" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main App (hidden until decrypted & unlocked) -->
+  <div id="app" class="app-locked" aria-hidden="true">
+    <!-- Top Header -->
+    <header class="site-header">
+      <div class="header-brand">
+        <svg class="brand-star" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2 L16.2 11.8 L26 14 L16.2 16.2 L14 26 L11.8 16.2 L2 14 L11.8 11.8 Z" fill="#dfc792" />
+          <circle cx="14" cy="14" r="2.2" fill="#21151d" />
+        </svg>
+        <div class="header-titles">
+          <h1 class="brand-title">Eselwanderung</h1>
+          <span class="brand-subtitle">oder Alpakatrekking</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="filter-group" role="group" aria-label="Filter by animal type">
+          <button class="pill-btn active" data-filter="all" type="button" aria-pressed="true">
+            <span>All</span>
+            <span class="count-badge" id="count-all">0</span>
+          </button>
+          <button class="pill-btn pill-alpaca" data-filter="alpaca" type="button" aria-pressed="false">
+            <span class="emoji-icon" aria-hidden="true">🦙</span>
+            <span>Alpacas</span>
+            <span class="count-badge" id="count-alpaca">0</span>
+          </button>
+          <button class="pill-btn pill-donkey" data-filter="donkey" type="button" aria-pressed="false">
+            <span class="emoji-icon" aria-hidden="true">🫏</span>
+            <span>Donkeys</span>
+            <span class="count-badge" id="count-donkey">0</span>
+          </button>
+        </div>
+
+        <div class="header-divider" aria-hidden="true"></div>
+
+        <nav class="region-group" aria-label="Zoom map to city">
+          <button class="region-btn active" data-region="all" type="button" title="Show full bounded map">All</button>
+          <button class="region-btn" data-region="Osnabrück" type="button" title="Zoom map into Osnabrück">Osnabrück</button>
+          <button class="region-btn" data-region="Hannover" type="button" title="Zoom map into Hannover">Hannover</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Map Canvas -->
+    <main class="map-stage" aria-label="Interactive Alpaca and Donkey Locations Map">
+      <div id="map" role="application" aria-label="Bounded map of alpaca and donkey farms around Hannover and Osnabrück"></div>
+
+      <!-- Subtle celestial double-gold frame + sunburst corner ornaments -->
+      <div class="stage-frame" aria-hidden="true">
+        <svg class="corner-ornament corner-tl" viewBox="0 0 44 44" fill="none">
+          <path d="M2 42 V2 H42" stroke="#dfc792" stroke-width="1.2" opacity="0.7" />
+          <path d="M7 42 V7 H42" stroke="#dfc792" stroke-width="0.8" opacity="0.4" />
+          <path d="M7 7 L24 14 M7 7 L19 19 M7 7 L14 24" stroke="#dfc792" stroke-width="0.9" opacity="0.65" />
+          <circle cx="27" cy="15" r="1" fill="#dfc792" opacity="0.8" />
+          <circle cx="15" cy="27" r="1" fill="#dfc792" opacity="0.8" />
+        </svg>
+        <svg class="corner-ornament corner-tr" viewBox="0 0 44 44" fill="none">
+          <path d="M2 42 V2 H42" stroke="#dfc792" stroke-width="1.2" opacity="0.7" />
+          <path d="M7 42 V7 H42" stroke="#dfc792" stroke-width="0.8" opacity="0.4" />
+          <path d="M7 7 L24 14 M7 7 L19 19 M7 7 L14 24" stroke="#dfc792" stroke-width="0.9" opacity="0.65" />
+          <circle cx="27" cy="15" r="1" fill="#dfc792" opacity="0.8" />
+          <circle cx="15" cy="27" r="1" fill="#dfc792" opacity="0.8" />
+        </svg>
+        <svg class="corner-ornament corner-bl" viewBox="0 0 44 44" fill="none">
+          <path d="M2 42 V2 H42" stroke="#dfc792" stroke-width="1.2" opacity="0.7" />
+          <path d="M7 42 V7 H42" stroke="#dfc792" stroke-width="0.8" opacity="0.4" />
+          <path d="M7 7 L24 14 M7 7 L19 19 M7 7 L14 24" stroke="#dfc792" stroke-width="0.9" opacity="0.65" />
+          <circle cx="27" cy="15" r="1" fill="#dfc792" opacity="0.8" />
+          <circle cx="15" cy="27" r="1" fill="#dfc792" opacity="0.8" />
+        </svg>
+        <svg class="corner-ornament corner-br" viewBox="0 0 44 44" fill="none">
+          <path d="M2 42 V2 H42" stroke="#dfc792" stroke-width="1.2" opacity="0.7" />
+          <path d="M7 42 V7 H42" stroke="#dfc792" stroke-width="0.8" opacity="0.4" />
+          <path d="M7 7 L24 14 M7 7 L19 19 M7 7 L14 24" stroke="#dfc792" stroke-width="0.9" opacity="0.65" />
+          <circle cx="27" cy="15" r="1" fill="#dfc792" opacity="0.8" />
+          <circle cx="15" cy="27" r="1" fill="#dfc792" opacity="0.8" />
+        </svg>
+      </div>
+
+      <!-- Bottom-left: Celestial compass & boundary badge -->
+      <div class="floating-badge bottom-left" id="bounds-badge" aria-live="polite">
+        <svg class="compass-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5 L14 10 L21.5 12 L14 14 L12 21.5 L10 14 L2.5 12 L10 10 Z" fill="#dfc792" />
+          <circle cx="12" cy="12" r="1.6" fill="#21151d" />
+        </svg>
+        <span id="bounds-status">Hannover · Osnabrück</span>
+      </div>
+
+      <!-- Bottom-right: Custom bounded zoom controls -->
+      <div class="zoom-dock bottom-right" role="group" aria-label="Map zoom controls">
+        <button class="zoom-btn" id="btn-zoom-in" type="button" aria-label="Zoom in" title="Zoom in">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 4.5v11M4.5 10h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="zoom-meter" aria-hidden="true" title="Zoom level">
+          <div class="zoom-meter-track">
+            <div class="zoom-meter-fill" id="zoom-meter-fill"></div>
+          </div>
+        </div>
+        <button class="zoom-btn" id="btn-zoom-out" type="button" aria-label="Zoom out" title="Zoom out">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.5 10h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="zoom-divider" aria-hidden="true"></div>
+        <button class="zoom-btn" id="btn-reset" type="button" aria-label="Fit entire map" title="Reset view">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 8V4h4M16 8V4h-4M4 12v4h4M16 12v4h-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="encrypted-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
