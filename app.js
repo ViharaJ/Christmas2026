@@ -607,15 +607,13 @@ function initMap(locations, notifyConfig = { web3formsKey: "" }) {
   // City Zoom Controls
   const CITY_VIEWS = {
     Osnabrück: {
-      bounds: L.latLngBounds([52.16, 7.86], [52.55, 8.54]),
-      center: [52.32, 8.13],
-      minCityZoom: 10,
+      bounds: L.latLngBounds([52.18, 7.90], [52.54, 8.51]),
+      center: [52.36, 8.20],
       maxCityZoom: 11
     },
     Hannover: {
-      bounds: L.latLngBounds([52.04, 9.50], [52.50, 10.12]),
-      center: [52.30, 9.81],
-      minCityZoom: 10,
+      bounds: L.latLngBounds([52.06, 9.54], [52.48, 10.09]),
+      center: [52.28, 9.82],
       maxCityZoom: 11
     }
   };
@@ -635,9 +633,12 @@ function initMap(locations, notifyConfig = { web3formsKey: "" }) {
 
     const city = CITY_VIEWS[region];
     if (city) {
-      const idealZoom = map.getBoundsZoom(city.bounds, false, L.point(64, 64));
+      const size = map.getSize();
+      const padX = size.x < 600 ? 76 : 88;
+      const padY = 110;
+      const idealZoom = map.getBoundsZoom(city.bounds, false, L.point(padX, padY));
       const targetZoom = Math.max(
-        city.minCityZoom,
+        computedMinZoom,
         Math.min(city.maxCityZoom, Math.floor(idealZoom))
       );
       map.setView(city.center, targetZoom, {
