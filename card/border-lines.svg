@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" fill="none">
+  <!-- Outer open-top double-corner gold brackets with diamond finials -->
+  <g stroke="#dfc792" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter">
+    <!-- Left vertical & bottom horizontal wing -->
+    <path d="M40 34 V358 H274" />
+    <!-- Right vertical & bottom horizontal wing -->
+    <path d="M860 34 V358 H626" />
+  </g>
+
+  <!-- Subtle inner corner L-accents -->
+  <g stroke="#dfc792" stroke-width="1.35" stroke-opacity="0.46" stroke-linecap="square">
+    <path d="M53 194 V345 H198" />
+    <path d="M847 194 V345 H702" />
+  </g>
+
+  <!-- Four sharp diamond finials -->
+  <g fill="#dfc792">
+    <!-- Top-left diamond -->
+    <path d="M40 18 L46 30 L40 42 L34 30 Z" />
+    <!-- Top-right diamond -->
+    <path d="M860 18 L866 30 L860 42 L854 30 Z" />
+    <!-- Bottom-left inner diamond -->
+    <path d="M268 358 L280 352 L292 358 L280 364 Z" />
+    <!-- Bottom-right inner diamond -->
+    <path d="M632 358 L620 352 L608 358 L620 364 Z" />
+  </g>
+</svg>

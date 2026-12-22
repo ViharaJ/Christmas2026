@@ -9,8 +9,25 @@ const ANIMAL_EMOJI = {
   donkey: "🫏"
 };
 
-const SESSION_KEY = "esel-alpaka-unlocked-locations-v1";
+const SESSION_KEY = "esel-alpaka-unlocked-locations-v3";
 const INTRO_SEEN_KEY = "esel-alpaka-intro-seen-v2";
+const PICKED_KEY = "esel-alpaka-picked-location-v1";
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+
+function normalizeDecryptedPayload(parsed) {
+  if (Array.isArray(parsed)) {
+    return { locations: parsed, notify: { web3formsKey: "" } };
+  }
+  if (parsed && Array.isArray(parsed.locations)) {
+    return {
+      locations: parsed.locations,
+      notify: parsed.notify && typeof parsed.notify === "object"
+        ? { web3formsKey: String(parsed.notify.web3formsKey || "").trim() }
+        : { web3formsKey: "" }
+    };
+  }
+  throw new Error("Invalid decrypted map payload.");
+}
 
 /* ============================================================================
    Web Crypto AES-256-GCM Decryption
@@ -157,12 +174,13 @@ function cleanSecretFromUrl() {
   }
 }
 
-function revealMap(locations) {
+function revealMap(bundle) {
+  const normalized = normalizeDecryptedPayload(bundle);
   appShell.classList.remove("app-locked");
   appShell.setAttribute("aria-hidden", "false");
   lockScreen.classList.add("is-unlocked");
 
-  initMap(locations);
+  initMap(normalized.locations, normalized.notify);
 
   if (!hasSeenIntro()) {
     openIntroCard();
@@ -182,12 +200,13 @@ async function attemptUnlock(passphrase, { silent = false } = {}) {
   lockError.textContent = "";
 
   try {
-    const locations = await decryptLocations(passphrase);
+    const raw = await decryptLocations(passphrase);
+    const bundle = normalizeDecryptedPayload(raw);
     try {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(locations));
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(bundle));
     } catch (_) {}
     cleanSecretFromUrl();
-    revealMap(locations);
+    revealMap(bundle);
     return true;
   } catch (err) {
     unlockBtn.disabled = false;
@@ -226,7 +245,7 @@ unlockForm.addEventListener("submit", (e) => {
 
 let mapInitialized = false;
 
-function initMap(locations) {
+function initMap(locations, notifyConfig = { web3formsKey: "" }) {
   if (mapInitialized) return;
   mapInitialized = true;
 
@@ -279,16 +298,26 @@ function initMap(locations) {
     maxNativeZoom: 19
   }).addTo(map);
 
-  // Apple Emoji Markers & Popups
+  // Apple Emoji Markers, Popups & Location Pick Flow
   const markerLayer = L.layerGroup().addTo(map);
   const markerRegistry = [];
+  const locationById = new Map(locations.map((loc) => [loc.id, loc]));
 
-  function createAnimalIcon(animal) {
+  let pickedLocationId = null;
+  try {
+    const savedId = localStorage.getItem(PICKED_KEY);
+    if (savedId && locationById.has(savedId)) {
+      pickedLocationId = savedId;
+    }
+  } catch (_) {}
+
+  function createAnimalIcon(animal, isPicked = false) {
     const emoji = ANIMAL_EMOJI[animal];
     return L.divIcon({
       className: "animal-marker",
       html: `
-        <div class="emoji-pin emoji-pin-${animal}">
+        <div class="emoji-pin emoji-pin-${animal}${isPicked ? " is-picked" : ""}">
+          <span class="emoji-pin-picked-star" aria-hidden="true">★</span>
           <span class="emoji-pin-badge" aria-hidden="true">${emoji}</span>
           <span class="emoji-pin-tip" aria-hidden="true"></span>
         </div>
@@ -304,6 +333,11 @@ function initMap(locations) {
     const isAlpaca = loc.animal === "alpaca";
     const animalLabel = isAlpaca ? "Alpaca" : "Donkey";
     const emoji = ANIMAL_EMOJI[loc.animal];
+    const websiteUrl = typeof loc.websiteUrl === "string" ? loc.websiteUrl.trim() : "";
+    const hasWebsite = Boolean(websiteUrl);
+    const targetUrl = hasWebsite ? websiteUrl : loc.mapsUrl;
+    const linkLabel = hasWebsite ? "Website" : "Open in Google Maps";
+    const isPicked = pickedLocationId === loc.id;
 
     return `
       <div class="popup-card">
@@ -326,20 +360,40 @@ function initMap(locations) {
           <span>${loc.address}</span>
         </p>
         <div class="popup-actions">
-          <a class="popup-link ${loc.animal}" href="${loc.mapsUrl}" target="_blank" rel="noopener noreferrer">
-            <span>Open in Google Maps</span>
+          <a class="popup-link ${loc.animal}" href="${targetUrl}" target="_blank" rel="noopener noreferrer">
+            <span>${linkLabel}</span>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M7.5 5.5h7v7M14.2 5.8 5.5 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </a>
+          <button
+            type="button"
+            class="popup-pick-btn ${loc.animal}${isPicked ? " is-picked" : ""}"
+            data-pick-id="${loc.id}"
+            ${isPicked ? 'disabled aria-disabled="true"' : ""}
+          >
+            <span>${isPicked ? "✓ Picked" : "Pick This Place"}</span>
+          </button>
         </div>
       </div>
     `;
   }
 
+  function syncPickedVisuals() {
+    markerRegistry.forEach(({ location, marker }) => {
+      const isPicked = pickedLocationId === location.id;
+      marker.setIcon(createAnimalIcon(location.animal, isPicked));
+      if (marker.isPopupOpen()) {
+        const pinEl = marker.getElement()?.querySelector(".emoji-pin");
+        if (pinEl) pinEl.classList.add("is-active");
+      }
+      marker.setPopupContent(buildPopupHTML(location));
+    });
+  }
+
   locations.forEach((loc) => {
     const marker = L.marker([loc.lat, loc.lng], {
-      icon: createAnimalIcon(loc.animal),
+      icon: createAnimalIcon(loc.animal, pickedLocationId === loc.id),
       alt: loc.name,
       riseOnHover: true
     });
@@ -370,6 +424,166 @@ function initMap(locations) {
     marker.addTo(markerLayer);
     markerRegistry.push({ location: loc, marker });
   });
+
+  // Location Pick Confirmation Modal & Web3Forms Email Alert
+  const pickOverlay = document.getElementById("pick-overlay");
+  const pickCloseBtn = document.getElementById("pick-close-btn");
+  const pickCancelBtn = document.getElementById("pick-cancel-btn");
+  const pickDoneBtn = document.getElementById("pick-done-btn");
+  const pickFormView = document.getElementById("pick-form-view");
+  const pickSuccessView = document.getElementById("pick-success-view");
+  const pickAvatar = document.getElementById("pick-avatar");
+  const pickEyebrow = document.getElementById("pick-eyebrow");
+  const pickModalTitle = document.getElementById("pick-modal-title");
+  const pickModalAddress = document.getElementById("pick-modal-address");
+  const pickChangeNote = document.getElementById("pick-change-note");
+  const pickForm = document.getElementById("pick-form");
+  const pickDateInput = document.getElementById("pick-date");
+  const pickNoteInput = document.getElementById("pick-note");
+  const pickError = document.getElementById("pick-error");
+  const pickSubmitBtn = document.getElementById("pick-submit-btn");
+  const pickSuccessText = document.getElementById("pick-success-text");
+
+  let pendingPickLocation = null;
+
+  function openPickModal(loc) {
+    if (!pickOverlay || !loc || pickedLocationId === loc.id) return;
+    pendingPickLocation = loc;
+
+    pickAvatar.textContent = ANIMAL_EMOJI[loc.animal];
+    pickModalTitle.textContent = loc.name;
+    pickModalAddress.textContent = `${loc.region} · ${loc.address}`;
+    pickDateInput.value = "";
+    pickNoteInput.value = "";
+    pickError.textContent = "";
+    pickSubmitBtn.disabled = false;
+    pickSubmitBtn.querySelector("span").textContent = "Send My Choice";
+
+    const prevLoc = pickedLocationId ? locationById.get(pickedLocationId) : null;
+    if (prevLoc) {
+      pickEyebrow.textContent = "Change your choice";
+      pickChangeNote.textContent = `Changing your previous pick (${prevLoc.name}) to this location.`;
+      pickChangeNote.hidden = false;
+    } else {
+      pickEyebrow.textContent = "Confirm your choice";
+      pickChangeNote.hidden = true;
+    }
+
+    pickFormView.hidden = false;
+    pickSuccessView.hidden = true;
+    pickOverlay.classList.add("is-visible");
+    pickOverlay.setAttribute("aria-hidden", "false");
+    pickDateInput.focus();
+  }
+
+  function closePickModal() {
+    if (!pickOverlay) return;
+    pickOverlay.classList.remove("is-visible");
+    pickOverlay.setAttribute("aria-hidden", "true");
+    pendingPickLocation = null;
+  }
+
+  // Delegate popup "Pick This Place" clicks cleanly across re-rendered popups
+  map.getContainer().addEventListener("click", (e) => {
+    const btn = e.target.closest(".popup-pick-btn");
+    if (!btn || btn.disabled) return;
+    const loc = locationById.get(btn.dataset.pickId);
+    if (loc) openPickModal(loc);
+  });
+
+  if (pickCloseBtn) pickCloseBtn.addEventListener("click", closePickModal);
+  if (pickCancelBtn) pickCancelBtn.addEventListener("click", closePickModal);
+  if (pickDoneBtn) pickDoneBtn.addEventListener("click", closePickModal);
+  if (pickOverlay) {
+    pickOverlay.addEventListener("click", (e) => {
+      if (e.target === pickOverlay) closePickModal();
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && pickOverlay && pickOverlay.classList.contains("is-visible")) {
+      closePickModal();
+    }
+  });
+
+  if (pickForm) {
+    pickForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!pendingPickLocation) return;
+
+      const accessKey = notifyConfig && notifyConfig.web3formsKey ? notifyConfig.web3formsKey.trim() : "";
+      if (!accessKey) {
+        pickError.textContent =
+          "Email notifications aren't configured yet — add your Web3Forms key to notify.private.json and re-run set-password.mjs.";
+        return;
+      }
+
+      const loc = pendingPickLocation;
+      const prevLoc = pickedLocationId ? locationById.get(pickedLocationId) : null;
+      const animalLabel = loc.animal === "alpaca" ? "Alpaca" : "Donkey";
+      const preferredDate = pickDateInput.value.trim();
+      const note = pickNoteInput.value.trim();
+
+      pickSubmitBtn.disabled = true;
+      pickSubmitBtn.querySelector("span").textContent = "Sending...";
+      pickError.textContent = "";
+
+      const payload = {
+        access_key: accessKey,
+        subject: prevLoc
+          ? `🎄 Updated Hike Choice: ${loc.name} (${animalLabel})`
+          : `🎄 Hike Choice: ${loc.name} (${animalLabel})`,
+        from_name: "Eselwanderung / Alpakatrekking Map",
+        location: loc.name,
+        animal: animalLabel,
+        region: loc.region,
+        address: loc.address,
+        website: loc.websiteUrl || "None",
+        google_maps: loc.mapsUrl,
+        preferred_date: preferredDate || "Not specified",
+        note: note || "No note added"
+      };
+
+      if (prevLoc) {
+        payload.changed_from = prevLoc.name;
+      }
+
+      try {
+        const res = await fetch(WEB3FORMS_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || "Could not send notification right now.");
+        }
+
+        // Update picked location: locks this button, re-enables any previous location's button
+        pickedLocationId = loc.id;
+        try {
+          localStorage.setItem(PICKED_KEY, loc.id);
+        } catch (_) {}
+        syncPickedVisuals();
+
+        pickSuccessText.textContent = prevLoc
+          ? `Vihara has been notified that you switched your choice to ${loc.name}.`
+          : `Vihara has been notified that you picked ${loc.name}.`;
+        pickFormView.hidden = true;
+        pickSuccessView.hidden = false;
+        pickDoneBtn.focus();
+      } catch (err) {
+        pickSubmitBtn.disabled = false;
+        pickSubmitBtn.querySelector("span").textContent = "Send My Choice";
+        pickError.textContent =
+          (err && err.message) || "Couldn't send your choice right now. Please try again.";
+      }
+    });
+  }
 
   // Filters
   function applyFilter(filter) {
@@ -563,9 +777,9 @@ function initMap(locations) {
   try {
     const cached = sessionStorage.getItem(SESSION_KEY);
     if (cached) {
-      const locations = JSON.parse(cached);
-      if (Array.isArray(locations) && locations.length > 0) {
-        revealMap(locations);
+      const bundle = normalizeDecryptedPayload(JSON.parse(cached));
+      if (bundle.locations.length > 0) {
+        revealMap(bundle);
         return;
       }
     }
