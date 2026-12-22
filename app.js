@@ -99,7 +99,6 @@ const togglePasswordBtn = document.getElementById("toggle-password");
 const unlockBtn = document.getElementById("unlock-btn");
 const lockError = document.getElementById("lock-error");
 const introOverlay = document.getElementById("intro-overlay");
-const introCloseBtn = document.getElementById("intro-close-btn");
 const introCtaBtn = document.getElementById("intro-cta-btn");
 const reopenIntroBtn = document.getElementById("btn-open-intro");
 
@@ -127,10 +126,6 @@ function closeIntroCard({ markSeen = true } = {}) {
       localStorage.setItem(INTRO_SEEN_KEY, "1");
     } catch (_) {}
   }
-}
-
-if (introCloseBtn) {
-  introCloseBtn.addEventListener("click", () => closeIntroCard({ markSeen: true }));
 }
 
 if (introCtaBtn) {

@@ -1129,33 +1129,6 @@ body {
   transform: scale(-1, -1);
 }
 
-.intro-close-btn {
-  position: absolute;
-  top: 26px;
-  right: 26px;
-  z-index: 4;
-  appearance: none;
-  border: 1px solid rgba(223, 199, 146, 0.42);
-  background: rgba(54, 16, 23, 0.9);
-  color: #dfc792;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  font-size: 19px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-}
-
-.intro-close-btn:hover {
-  background: rgba(223, 199, 146, 0.16);
-  border-color: #f2dfb3;
-  color: #f2dfb3;
-}
-
 .intro-card-inner {
   position: relative;
   z-index: 3;
