@@ -7,3 +7,6 @@ set-password.mjs
 Gemini_Generated_Image_*.jpeg
 qr-code*
 .DS_Store
+card/banner-no-star.png
+card/full-card.png
+card/wreath.png
