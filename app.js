@@ -10,7 +10,7 @@ const ANIMAL_EMOJI = {
 };
 
 const SESSION_KEY = "esel-alpaka-unlocked-locations-v1";
-const INTRO_SEEN_KEY = "esel-alpaka-intro-seen-v1";
+const INTRO_SEEN_KEY = "esel-alpaka-intro-seen-v2";
 
 /* ============================================================================
    Web Crypto AES-256-GCM Decryption
