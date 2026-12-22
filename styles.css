@@ -421,6 +421,34 @@ body {
   background: rgba(31, 19, 27, 0.2);
 }
 
+.intro-reopen-btn {
+  appearance: none;
+  border: 1px solid var(--gold-border);
+  background: rgba(18, 10, 16, 0.55);
+  color: var(--gold);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+}
+
+.intro-reopen-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.intro-reopen-btn:hover {
+  background: rgba(223, 199, 146, 0.16);
+  border-color: var(--gold-border-strong);
+  color: var(--gold-bright);
+  transform: translateY(-1px);
+}
+
 /* ============================================================================
    Map Stage — Dark Plum Topographic & Celestial Aesthetic
    ============================================================================ */
@@ -430,6 +458,7 @@ body {
   flex: 1;
   min-height: 0;
   width: 100%;
+  padding: 10px;
   overflow: hidden;
   background: var(--plum);
 }
@@ -439,13 +468,9 @@ body {
   height: 100%;
 }
 
-/* Subtle dark-plum canvas with delicate gold topographic lines & star speckles outside bounds */
+/* Subtle dark-plum canvas behind tiles while loading */
 .leaflet-container {
   background-color: var(--plum);
-  background-image:
-    radial-gradient(circle at 18% 22%, rgba(223, 199, 146, 0.05) 0%, transparent 45%),
-    radial-gradient(circle at 82% 78%, rgba(223, 199, 146, 0.045) 0%, transparent 48%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%23dfc792' stroke-opacity='0.09' stroke-width='0.9'%3E%3Cpath d='M-20 70 C 40 20, 120 110, 190 65 C 250 25, 310 90, 380 55'/%3E%3Cpath d='M-20 92 C 45 45, 118 132, 195 88 C 255 50, 315 112, 380 78'/%3E%3Cpath d='M-20 116 C 55 72, 122 152, 202 112 C 262 78, 320 135, 380 104' stroke-dasharray='5 5'/%3E%3Cpath d='M-20 250 C 60 210, 130 290, 215 245 C 280 210, 320 270, 380 238'/%3E%3Cpath d='M-20 274 C 65 236, 136 314, 222 270 C 284 236, 326 294, 380 264'/%3E%3C/g%3E%3Cg fill='%23dfc792' fill-opacity='0.35'%3E%3Cpath d='M78 44 L79.5 48.5 L84 50 L79.5 51.5 L78 56 L76.5 51.5 L72 50 L76.5 48.5 Z'/%3E%3Cpath d='M292 178 L293 181 L296 182 L293 183 L292 186 L291 183 L288 182 L291 181 Z'/%3E%3Ccircle cx='164' cy='158' r='1'/%3E%3Ccircle cx='46' cy='304' r='1.1'/%3E%3Ccircle cx='318' cy='62' r='0.9'/%3E%3C/g%3E%3C/svg%3E");
   font-family: inherit;
 }
 
@@ -460,13 +485,18 @@ body {
   inset: 10px;
   pointer-events: none;
   z-index: 950;
-  border: 1px solid rgba(223, 199, 146, 0.22);
+  border: 1px solid rgba(223, 199, 146, 0.58);
+  box-shadow:
+    inset 0 0 0 4px rgba(33, 21, 29, 0.28),
+    inset 0 0 0 5px rgba(223, 199, 146, 0.28),
+    inset 0 0 28px rgba(27, 17, 24, 0.24);
 }
 
 .corner-ornament {
   position: absolute;
   width: 40px;
   height: 40px;
+  filter: drop-shadow(0 0 3px rgba(27, 17, 24, 0.85));
 }
 
 .corner-tl { top: -1px; left: -1px; }
@@ -492,7 +522,7 @@ body {
 }
 
 .bottom-right {
-  bottom: 30px;
+  bottom: 38px;
   right: 22px;
 }
 
@@ -893,26 +923,267 @@ body {
   height: 13px;
 }
 
-/* Cartographic border labels */
-.frame-label {
-  background: transparent;
-  border: none;
-  box-shadow: none;
+/* ============================================================================
+   First-Login Gift Intro Card (Matches card/full-card.png Ivory & Gold Voucher)
+   ============================================================================ */
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(24, 14, 21, 0.78);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.intro-overlay.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.intro-card {
+  position: relative;
+  width: 100%;
+  max-width: 556px;
+  max-height: calc(100vh - 34px);
+  overflow-y: auto;
+  background: #ffffff;
+  color: #b7a06d;
+  border-radius: 3px;
+  box-shadow:
+    0 28px 72px rgba(8, 3, 7, 0.65),
+    0 0 0 1px rgba(203, 182, 130, 0.4);
+  transform: translateY(14px) scale(0.985);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-overlay.is-visible .intro-card {
+  transform: translateY(0) scale(1);
+}
+
+.intro-card-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.intro-close-btn {
+  position: absolute;
+  top: 26px;
+  right: 26px;
+  z-index: 4;
+  appearance: none;
+  border: 1px solid rgba(203, 182, 130, 0.45);
+  background: rgba(255, 255, 255, 0.9);
+  color: #b29b67;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 19px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.intro-close-btn:hover {
+  background: #f8f3e6;
+  border-color: #b59b62;
+  color: #7d6738;
+}
+
+.intro-card-inner {
+  position: relative;
+  z-index: 2;
+  padding: 66px 42px 46px;
+  text-align: center;
+}
+
+.intro-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.intro-title {
+  font-family: "EB Garamond", "Cinzel", Georgia, serif;
+  font-size: clamp(28px, 5.4vw, 43px);
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #c5b07d;
+  line-height: 1.05;
+}
+
+/* Banner image (card/banner-star.png) with subtitle centered between donkey & alpaca */
+.intro-banner-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 468px;
+  margin: -10px auto 14px;
+}
+
+.intro-banner-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+  filter: saturate(0.84) brightness(1.04);
+}
+
+.intro-subtitle {
+  position: absolute;
+  top: 19%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 62%;
+  font-family: "EB Garamond", "Cinzel", Georgia, serif;
+  font-size: clamp(11.5px, 2.35vw, 18px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c3ae7a;
+  white-space: nowrap;
   pointer-events: none;
 }
 
-.frame-label span {
-  display: inline-block;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 10px;
+/* Personal message framed by card/border lines.png + centered notched gold frame button */
+.intro-body-section {
+  position: relative;
+  width: 100%;
+  max-width: 468px;
+  margin: 0 auto;
+  padding-bottom: 128px;
+}
+
+.intro-message {
+  position: relative;
+  z-index: 2;
+  font-family: "EB Garamond", Georgia, "Times New Roman", serif;
+  font-size: clamp(15.5px, 2.35vw, 18.5px);
+  line-height: 1.48;
+  color: #b7a06c;
+  max-width: 356px;
+  margin: 0 auto;
+}
+
+.intro-message p + p {
+  margin-top: 10px;
+}
+
+/* Open-top double-corner gold bracket positioned exactly like card/full-card.png */
+.intro-bracket-img {
+  position: absolute;
+  left: 0;
+  bottom: 26px;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  filter: saturate(0.88) brightness(1.03);
+}
+
+/* Notched gold square CTA straddling the center gap of border lines.png */
+.intro-cta-slot {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+.intro-cta-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  position: relative;
+  width: 106px;
+  height: 106px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.intro-cta-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: saturate(0.86) brightness(1.04);
+  transition: filter 0.18s ease;
+}
+
+.intro-cta-content {
+  position: relative;
+  z-index: 2;
+  width: 72%;
+  height: 72%;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #a9915a;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.intro-cta-star {
+  font-size: 11px;
+  line-height: 1;
+  color: #c5ad74;
+  transition: color 0.18s ease, transform 0.2s ease;
+}
+
+.intro-cta-label {
+  font-family: "Cinzel", "EB Garamond", Georgia, serif;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
   text-transform: uppercase;
-  color: var(--gold);
-  background: rgba(33, 21, 29, 0.92);
-  border: 1px solid rgba(223, 199, 146, 0.32);
-  padding: 2px 10px;
-  border-radius: 999px;
+}
+
+.intro-cta-btn:hover {
+  transform: translateY(-2px) scale(1.035);
+}
+
+.intro-cta-btn:hover .intro-cta-content {
+  background: linear-gradient(135deg, #d7c08a 0%, #bfa46c 100%);
+  color: #ffffff;
+}
+
+.intro-cta-btn:hover .intro-cta-star {
+  color: #ffffff;
+  transform: rotate(45deg);
+}
+
+.intro-cta-btn:active {
+  transform: translateY(0) scale(1);
 }
 
 /* Attribution */
@@ -964,7 +1235,49 @@ body {
     font-size: 11px;
   }
 
+  .map-stage {
+    padding: 6px;
+  }
+
   .stage-frame {
     inset: 6px;
+  }
+
+  .intro-overlay {
+    padding: 12px;
+  }
+
+  .intro-card-inner {
+    padding: 48px 22px 34px;
+  }
+
+  .intro-banner-wrap {
+    margin: -6px auto 12px;
+  }
+
+  .intro-body-section {
+    padding-bottom: 100px;
+  }
+
+  .intro-message {
+    max-width: 82%;
+  }
+
+  .intro-bracket-img {
+    bottom: 22px;
+  }
+
+  .intro-cta-slot {
+    bottom: 4px;
+  }
+
+  .intro-cta-btn {
+    width: 82px;
+    height: 82px;
+  }
+
+  .intro-cta-label {
+    font-size: 8.8px;
+    letter-spacing: 0.08em;
   }
 }

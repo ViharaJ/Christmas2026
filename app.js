@@ -10,6 +10,7 @@ const ANIMAL_EMOJI = {
 };
 
 const SESSION_KEY = "esel-alpaka-unlocked-locations-v1";
+const INTRO_SEEN_KEY = "esel-alpaka-intro-seen-v1";
 
 /* ============================================================================
    Web Crypto AES-256-GCM Decryption
@@ -80,6 +81,60 @@ const passwordInput = document.getElementById("password-input");
 const togglePasswordBtn = document.getElementById("toggle-password");
 const unlockBtn = document.getElementById("unlock-btn");
 const lockError = document.getElementById("lock-error");
+const introOverlay = document.getElementById("intro-overlay");
+const introCloseBtn = document.getElementById("intro-close-btn");
+const introCtaBtn = document.getElementById("intro-cta-btn");
+const reopenIntroBtn = document.getElementById("btn-open-intro");
+
+function hasSeenIntro() {
+  try {
+    return localStorage.getItem(INTRO_SEEN_KEY) === "1";
+  } catch (_) {
+    return false;
+  }
+}
+
+function openIntroCard() {
+  if (!introOverlay) return;
+  introOverlay.classList.add("is-visible");
+  introOverlay.setAttribute("aria-hidden", "false");
+  if (introCtaBtn) introCtaBtn.focus();
+}
+
+function closeIntroCard({ markSeen = true } = {}) {
+  if (!introOverlay) return;
+  introOverlay.classList.remove("is-visible");
+  introOverlay.setAttribute("aria-hidden", "true");
+  if (markSeen) {
+    try {
+      localStorage.setItem(INTRO_SEEN_KEY, "1");
+    } catch (_) {}
+  }
+}
+
+if (introCloseBtn) {
+  introCloseBtn.addEventListener("click", () => closeIntroCard({ markSeen: true }));
+}
+
+if (introCtaBtn) {
+  introCtaBtn.addEventListener("click", () => closeIntroCard({ markSeen: true }));
+}
+
+if (introOverlay) {
+  introOverlay.addEventListener("click", (e) => {
+    if (e.target === introOverlay) closeIntroCard({ markSeen: true });
+  });
+}
+
+if (reopenIntroBtn) {
+  reopenIntroBtn.addEventListener("click", () => openIntroCard());
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && introOverlay && introOverlay.classList.contains("is-visible")) {
+    closeIntroCard({ markSeen: true });
+  }
+});
 
 function getAccessTokenFromUrl() {
   // Prefer #access=... (never sent to server logs); fallback to ?access=...
@@ -108,6 +163,10 @@ function revealMap(locations) {
   lockScreen.classList.add("is-unlocked");
 
   initMap(locations);
+
+  if (!hasSeenIntro()) {
+    openIntroCard();
+  }
 }
 
 function triggerError(message) {
@@ -178,106 +237,47 @@ function initMap(locations) {
   document.getElementById("count-alpaca").textContent = String(alpacaCount);
   document.getElementById("count-donkey").textContent = String(donkeyCount);
 
-  const MAP_FRAME_BOUNDS = L.latLngBounds(
-    [51.82, 7.35], // Southwest corner
-    [53.38, 10.75] // Northeast corner
+  // Tight bounds of all decrypted locations (used to choose the initial "All" zoom)
+  const LOCATIONS_BOUNDS = L.latLngBounds(
+    locations.map((loc) => [loc.lat, loc.lng])
   );
 
-  const HARD_MAX_BOUNDS = L.latLngBounds(
-    [51.72, 7.15],
-    [53.48, 10.95]
+  // Shift center slightly north so upward-pointing 52px pins look optically centered
+  const DEFAULT_CENTER = L.latLng(
+    (LOCATIONS_BOUNDS.getSouth() + LOCATIONS_BOUNDS.getNorth()) / 2 + 0.03,
+    (LOCATIONS_BOUNDS.getWest() + LOCATIONS_BOUNDS.getEast()) / 2
   );
 
+  // Finite core regional boundary (Lower Saxony around Osnabrück, Hannover & Lüneburg)
+  const CORE_MAX_BOUNDS = L.latLngBounds(
+    [51.55, 6.75], // Southwest corner
+    [53.70, 11.35] // Northeast corner
+  );
+
+  let effectiveMaxBounds = CORE_MAX_BOUNDS;
   const MAX_ZOOM = 15;
   let computedMinZoom = 8;
 
   const map = L.map("map", {
     zoomControl: false,
     attributionControl: true,
-    maxBounds: HARD_MAX_BOUNDS,
+    maxBounds: CORE_MAX_BOUNDS,
     maxBoundsViscosity: 1.0,
     worldCopyJump: false,
     zoomSnap: 1,
     zoomDelta: 1,
-    minZoom: 8,
+    minZoom: 7,
     maxZoom: MAX_ZOOM
   });
 
-  // OpenStreetMap tiles restricted strictly to the finite regional map frame
+  // Full-bleed OpenStreetMap tiles within the bounded region (never wraps infinitely)
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     noWrap: true,
-    bounds: MAP_FRAME_BOUNDS,
     maxZoom: MAX_ZOOM,
     maxNativeZoom: 19
   }).addTo(map);
-
-  // Inverted deep-plum mask outside MAP_FRAME_BOUNDS
-  const worldRing = [
-    [-90, -180],
-    [-90, 180],
-    [90, 180],
-    [90, -180]
-  ];
-
-  const frameHole = [
-    [MAP_FRAME_BOUNDS.getSouth(), MAP_FRAME_BOUNDS.getWest()],
-    [MAP_FRAME_BOUNDS.getNorth(), MAP_FRAME_BOUNDS.getWest()],
-    [MAP_FRAME_BOUNDS.getNorth(), MAP_FRAME_BOUNDS.getEast()],
-    [MAP_FRAME_BOUNDS.getSouth(), MAP_FRAME_BOUNDS.getEast()]
-  ];
-
-  L.polygon([worldRing, frameHole], {
-    stroke: false,
-    fillColor: "#21151d",
-    fillOpacity: 0.88,
-    interactive: false
-  }).addTo(map);
-
-  // Crisp double-line antique-gold frame around the bounded map
-  L.rectangle(MAP_FRAME_BOUNDS, {
-    color: "#dfc792",
-    weight: 1.8,
-    opacity: 0.85,
-    fill: false,
-    interactive: false
-  }).addTo(map);
-
-  const innerInset = L.latLngBounds(
-    [MAP_FRAME_BOUNDS.getSouth() + 0.016, MAP_FRAME_BOUNDS.getWest() + 0.026],
-    [MAP_FRAME_BOUNDS.getNorth() - 0.016, MAP_FRAME_BOUNDS.getEast() - 0.026]
-  );
-
-  L.rectangle(innerInset, {
-    color: "#dfc792",
-    weight: 0.9,
-    opacity: 0.45,
-    fill: false,
-    interactive: false
-  }).addTo(map);
-
-  // Subtle engraved gold cardinal labels on the bounded map border
-  const centerLat = (MAP_FRAME_BOUNDS.getSouth() + MAP_FRAME_BOUNDS.getNorth()) / 2;
-  const centerLng = (MAP_FRAME_BOUNDS.getWest() + MAP_FRAME_BOUNDS.getEast()) / 2;
-
-  [
-    { lat: MAP_FRAME_BOUNDS.getNorth(), lng: centerLng, label: "✦ N ✦" },
-    { lat: MAP_FRAME_BOUNDS.getSouth(), lng: centerLng, label: "✦ S ✦" },
-    { lat: centerLat, lng: MAP_FRAME_BOUNDS.getWest(), label: "W" },
-    { lat: centerLat, lng: MAP_FRAME_BOUNDS.getEast(), label: "E" }
-  ].forEach((edge) => {
-    L.marker([edge.lat, edge.lng], {
-      interactive: false,
-      keyboard: false,
-      icon: L.divIcon({
-        className: "frame-label",
-        html: `<span>${edge.label}</span>`,
-        iconSize: [90, 20],
-        iconAnchor: [45, 10]
-      })
-    }).addTo(map);
-  });
 
   // Apple Emoji Markers & Popups
   const markerLayer = L.layerGroup().addTo(map);
@@ -340,7 +340,7 @@ function initMap(locations) {
   locations.forEach((loc) => {
     const marker = L.marker([loc.lat, loc.lng], {
       icon: createAnimalIcon(loc.animal),
-      title: loc.name,
+      alt: loc.name,
       riseOnHover: true
     });
 
@@ -412,7 +412,7 @@ function initMap(locations) {
     });
 
     if (region === "all") {
-      map.setView(MAP_FRAME_BOUNDS.getCenter(), computedMinZoom, {
+      map.setView(DEFAULT_CENTER, computedMinZoom, {
         animate,
         duration: 0.45
       });
@@ -449,13 +449,46 @@ function initMap(locations) {
   const boundsBadge = document.getElementById("bounds-badge");
   const boundsStatus = document.getElementById("bounds-status");
 
+  function computeEffectiveMaxBounds(minZoom) {
+    const size = map.getSize();
+    if (!size.x || !size.y) return CORE_MAX_BOUNDS;
+
+    // Ensure maxBounds covers the full viewport at minZoom plus a small finite pan
+    // allowance (~12% each side) so the map always fills the frame edge-to-edge.
+    const centerPx = map.project(DEFAULT_CENTER, minZoom);
+    const halfW = (size.x / 2) * 1.12;
+    const halfH = (size.y / 2) * 1.12;
+
+    const sw = map.unproject(L.point(centerPx.x - halfW, centerPx.y + halfH), minZoom);
+    const ne = map.unproject(L.point(centerPx.x + halfW, centerPx.y - halfH), minZoom);
+    const viewportCoverBounds = L.latLngBounds(sw, ne);
+
+    return L.latLngBounds(
+      [
+        Math.min(CORE_MAX_BOUNDS.getSouth(), viewportCoverBounds.getSouth()),
+        Math.min(CORE_MAX_BOUNDS.getWest(), viewportCoverBounds.getWest())
+      ],
+      [
+        Math.max(CORE_MAX_BOUNDS.getNorth(), viewportCoverBounds.getNorth()),
+        Math.max(CORE_MAX_BOUNDS.getEast(), viewportCoverBounds.getEast())
+      ]
+    );
+  }
+
   function updateMinZoomAndFit(shouldFit = false) {
-    const fitZoom = map.getBoundsZoom(MAP_FRAME_BOUNDS, false, L.point(32, 32));
-    computedMinZoom = Math.max(7, Math.min(9, Math.floor(fitZoom)));
+    const size = map.getSize();
+    const padX = Math.min(80, Math.round(size.x * 0.14));
+    const padY = Math.min(74, Math.round(size.y * 0.12));
+
+    const fitZoom = map.getBoundsZoom(LOCATIONS_BOUNDS, false, L.point(padX, padY));
+    computedMinZoom = Math.max(7, Math.min(10, Math.floor(fitZoom)));
     map.setMinZoom(computedMinZoom);
 
+    effectiveMaxBounds = computeEffectiveMaxBounds(computedMinZoom);
+    map.setMaxBounds(effectiveMaxBounds);
+
     if (shouldFit) {
-      map.setView(MAP_FRAME_BOUNDS.getCenter(), computedMinZoom, { animate: false });
+      map.setView(DEFAULT_CENTER, computedMinZoom, { animate: false });
     } else if (map.getZoom() < computedMinZoom) {
       map.setZoom(computedMinZoom);
     }
@@ -478,10 +511,10 @@ function initMap(locations) {
   function updateEdgeIndicator() {
     const view = map.getBounds();
     const nearEdge =
-      view.getSouth() <= HARD_MAX_BOUNDS.getSouth() + 0.03 ||
-      view.getNorth() >= HARD_MAX_BOUNDS.getNorth() - 0.03 ||
-      view.getWest() <= HARD_MAX_BOUNDS.getWest() + 0.05 ||
-      view.getEast() >= HARD_MAX_BOUNDS.getEast() - 0.05;
+      view.getSouth() <= effectiveMaxBounds.getSouth() + 0.03 ||
+      view.getNorth() >= effectiveMaxBounds.getNorth() - 0.03 ||
+      view.getWest() <= effectiveMaxBounds.getWest() + 0.05 ||
+      view.getEast() >= effectiveMaxBounds.getEast() - 0.05;
 
     const isFullyZoomedOut = map.getZoom() <= map.getMinZoom();
 

@@ -7,10 +7,10 @@
   <title>Eselwanderung oder Alpakatrekking — Hannover &amp; Osnabrück</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦙</text></svg>" />
 
-  <!-- Fonts: Cinzel (engraved serif) + Plus Jakarta Sans -->
+  <!-- Fonts: Cinzel (engraved serif), EB Garamond (voucher card serif), Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Leaflet -->
   <link
@@ -144,6 +144,19 @@
           <button class="region-btn" data-region="Osnabrück" type="button" title="Zoom map into Osnabrück">Osnabrück</button>
           <button class="region-btn" data-region="Hannover" type="button" title="Zoom map into Hannover">Hannover</button>
         </nav>
+
+        <button
+          class="intro-reopen-btn"
+          id="btn-open-intro"
+          type="button"
+          aria-label="Open gift card"
+          title="Read gift card"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="2.5" y="4.25" width="15" height="11.5" rx="1.8" stroke="currentColor" stroke-width="1.4" />
+            <path d="M3.2 5.2 10 10.6l6.8-5.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -217,6 +230,167 @@
         </button>
       </div>
     </main>
+
+    <!-- First-Login Gift Intro Card (matches card/full-card.png ivory & champagne-gold voucher) -->
+    <div
+      id="intro-overlay"
+      class="intro-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="intro-title"
+      aria-hidden="true"
+    >
+      <article class="intro-card" id="intro-card">
+        <!-- Outer double gold frame, 4 sunburst corners, topographic contours & stars (matching full-card.png) -->
+        <svg class="intro-card-art" viewBox="0 0 560 740" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <!-- Crisp double rectangular outer border -->
+          <rect x="14" y="14" width="532" height="712" stroke="#cbb682" stroke-width="1.25" />
+          <rect x="20" y="20" width="520" height="700" stroke="#cbb682" stroke-width="0.65" stroke-opacity="0.55" />
+
+          <!-- Top-left sunburst quarter-circle -->
+          <g stroke="#cbb682" stroke-linecap="round">
+            <path d="M14 78 A64 64 0 0 0 78 14" stroke-width="1.15" />
+            <path d="M14 68 A54 54 0 0 0 68 14" stroke-width="0.6" stroke-opacity="0.58" />
+            <path d="M14 14 L52 46 M14 14 L60 36 M14 14 L66 24 M14 14 L42 56 M14 14 L30 62 M14 14 L20 66" stroke-width="0.85" stroke-opacity="0.8" />
+            <line x1="82" y1="26" x2="122" y2="26" stroke-width="0.85" stroke-opacity="0.72" />
+            <line x1="82" y1="31" x2="110" y2="31" stroke-width="0.6" stroke-opacity="0.45" />
+            <line x1="26" y1="84" x2="26" y2="124" stroke-width="0.85" stroke-opacity="0.72" />
+          </g>
+
+          <!-- Top-right sunburst quarter-circle -->
+          <g stroke="#cbb682" stroke-linecap="round">
+            <path d="M546 78 A64 64 0 0 1 482 14" stroke-width="1.15" />
+            <path d="M546 68 A54 54 0 0 1 492 14" stroke-width="0.6" stroke-opacity="0.58" />
+            <path d="M546 14 L508 46 M546 14 L500 36 M546 14 L494 24 M546 14 L518 56 M546 14 L530 62 M546 14 L540 66" stroke-width="0.85" stroke-opacity="0.8" />
+            <line x1="478" y1="26" x2="438" y2="26" stroke-width="0.85" stroke-opacity="0.72" />
+            <line x1="478" y1="31" x2="450" y2="31" stroke-width="0.6" stroke-opacity="0.45" />
+            <line x1="534" y1="84" x2="534" y2="124" stroke-width="0.85" stroke-opacity="0.72" />
+          </g>
+
+          <!-- Bottom-left sunburst quarter-circle -->
+          <g stroke="#cbb682" stroke-linecap="round">
+            <path d="M14 662 A64 64 0 0 1 78 726" stroke-width="1.15" />
+            <path d="M14 672 A54 54 0 0 1 68 726" stroke-width="0.6" stroke-opacity="0.58" />
+            <path d="M14 726 L52 694 M14 726 L60 704 M14 726 L66 716 M14 726 L42 684 M14 726 L30 678 M14 726 L20 674" stroke-width="0.85" stroke-opacity="0.8" />
+            <line x1="82" y1="714" x2="126" y2="714" stroke-width="0.85" stroke-opacity="0.72" />
+            <line x1="26" y1="612" x2="26" y2="656" stroke-width="0.85" stroke-opacity="0.72" />
+          </g>
+
+          <!-- Bottom-right sunburst quarter-circle -->
+          <g stroke="#cbb682" stroke-linecap="round">
+            <path d="M546 662 A64 64 0 0 0 482 726" stroke-width="1.15" />
+            <path d="M546 672 A54 54 0 0 0 492 726" stroke-width="0.6" stroke-opacity="0.58" />
+            <path d="M546 726 L508 694 M546 726 L500 704 M546 726 L494 716 M546 726 L518 684 M546 726 L530 678 M546 726 L540 674" stroke-width="0.85" stroke-opacity="0.8" />
+            <line x1="478" y1="714" x2="434" y2="714" stroke-width="0.85" stroke-opacity="0.72" />
+            <line x1="534" y1="612" x2="534" y2="656" stroke-width="0.85" stroke-opacity="0.72" />
+          </g>
+
+          <!-- Delicate topographic contour lines: top-left -->
+          <g stroke="#cbb682" stroke-width="0.8" stroke-opacity="0.38">
+            <path d="M14 152 C 62 128, 94 102, 134 74 C 166 52, 188 34, 206 14" />
+            <path d="M14 180 C 68 156, 110 130, 152 94 C 186 66, 210 40, 228 14" stroke-dasharray="5 4" />
+            <path d="M14 210 C 64 190, 122 158, 174 116 C 210 84, 234 50, 252 14" />
+          </g>
+
+          <!-- Delicate topographic contour lines: top-right -->
+          <g stroke="#cbb682" stroke-width="0.85" stroke-opacity="0.4">
+            <path d="M366 14 C 394 58, 438 72, 480 96 C 512 114, 532 132, 546 150" />
+            <path d="M402 14 C 428 48, 470 58, 506 82 C 526 94, 538 106, 546 118" />
+            <path d="M336 14 C 370 78, 424 94, 470 126 C 504 150, 528 172, 546 196" stroke-dasharray="6 5" stroke-opacity="0.3" />
+          </g>
+
+          <!-- Delicate topographic contour lines: right & bottom-right -->
+          <g stroke="#cbb682" stroke-width="0.85" stroke-opacity="0.38">
+            <path d="M546 270 C 516 292, 506 326, 520 362 C 530 384, 524 412, 502 432 C 484 448, 496 480, 518 500 C 532 514, 540 528, 546 544" />
+            <path d="M546 300 C 524 318, 520 342, 532 372 C 542 394, 536 420, 518 442" stroke-dasharray="5 5" />
+            <path d="M546 566 C 510 588, 488 624, 460 654 C 438 678, 410 698, 380 726" />
+            <path d="M546 604 C 514 624, 496 656, 468 684 C 450 702, 432 714, 414 726" />
+          </g>
+
+          <!-- Scattered 4-point celestial stars & corner pin dots -->
+          <g fill="#cbb682">
+            <path d="M84 62 L85.8 66.2 L90 68 L85.8 69.8 L84 74 L82.2 69.8 L78 68 L82.2 66.2 Z" />
+            <path d="M476 62 L477.8 66.2 L482 68 L477.8 69.8 L476 74 L474.2 69.8 L470 68 L474.2 66.2 Z" fill-opacity="0.75" />
+            <path d="M44 568 L45.5 571.5 L49 573 L45.5 574.5 L44 578 L42.5 574.5 L39 573 L42.5 571.5 Z" />
+            <path d="M506 622 L507.5 625.5 L511 627 L507.5 628.5 L506 632 L504.5 628.5 L501 627 L504.5 625.5 Z" fill-opacity="0.78" />
+            <circle cx="15" cy="15" r="2.1" />
+            <circle cx="545" cy="15" r="2.1" />
+            <circle cx="15" cy="725" r="2.1" />
+            <circle cx="545" cy="725" r="2.1" />
+            <circle cx="144" cy="40" r="1.4" fill-opacity="0.7" />
+            <circle cx="312" cy="44" r="1.3" fill-opacity="0.55" />
+            <circle cx="48" cy="108" r="1.3" fill-opacity="0.65" />
+            <circle cx="48" cy="634" r="1.3" fill-opacity="0.65" />
+          </g>
+        </svg>
+
+        <button
+          type="button"
+          class="intro-close-btn"
+          id="intro-close-btn"
+          aria-label="Close card"
+          title="Close"
+        >
+          &times;
+        </button>
+
+        <div class="intro-card-inner">
+          <!-- ================================================================
+               EDIT YOUR GIFT INTRO CARD TEXT BELOW
+               ================================================================ -->
+          <header class="intro-header">
+            <h1 class="intro-title" id="intro-title">ESELWANDERUNG</h1>
+
+            <!-- Uses card/banner-star.png with subtitle nestled between donkey & alpaca -->
+            <div class="intro-banner-wrap">
+              <p class="intro-subtitle">ODER ALPAKATREKKING</p>
+              <img
+                class="intro-banner-img"
+                src="card/banner-star.png"
+                alt=""
+                aria-hidden="true"
+              />
+            </div>
+          </header>
+
+          <!-- Personal gift message framed by card/border lines.png + notched gold frame CTA -->
+          <div class="intro-body-section">
+            <div class="intro-message">
+              <p>
+                Hier ist Platz für deine persönliche Nachricht. Du kannst hier erzählen, warum du dieses besondere Geschenk ausgewählt hast und was dich mit dieser gemeinsamen Auszeit verbindet. Ob eine entspannte Wanderung mit einem Esel oder ein unvergessliches Treffen mit ruhigen Alpakas &ndash; dieser Gutschein lädt dazu ein, den Alltag für einen Moment hinter sich zu lassen, frische Luft zu atmen und die Natur rund um Hannover oder Osnabrück in aller Ruhe zu genießen. Wir freuen uns auf einen wundervollen Tag voller schöner Erinnerungen, kleiner Abenteuer und ganz viel gemeinsamer Zeit unter freiem Himmel.
+              </p>
+            </div>
+
+            <!-- Open-top double-corner gold bracket (card/border lines.png) -->
+            <img
+              class="intro-bracket-img"
+              src="card/border%20lines.png"
+              alt=""
+              aria-hidden="true"
+            />
+
+            <!-- Bottom-center ornate notched frame button (matches QR medallion in card/full-card.png) -->
+            <div class="intro-cta-slot">
+              <button type="button" class="intro-cta-btn" id="intro-cta-btn">
+                <img
+                  class="intro-cta-frame"
+                  src="card/Gemini_Generated_Image_2cedce7ad8458cf6.png"
+                  alt=""
+                  aria-hidden="true"
+                />
+                <span class="intro-cta-content">
+                  <span class="intro-cta-star" aria-hidden="true">✦</span>
+                  <span class="intro-cta-label">Karte<br />öffnen</span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <!-- ================================================================
+               END OF EDITABLE GIFT INTRO CARD TEXT
+               ================================================================ -->
+        </div>
+      </article>
+    </div>
   </div>
 
   <script

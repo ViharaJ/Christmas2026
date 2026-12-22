@@ -4,4 +4,5 @@ locations.js
 locations.private.json
 set-password.mjs
 Gemini_Generated_Image_*.jpeg
+qr-code*
 .DS_Store
